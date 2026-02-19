@@ -1,0 +1,97 @@
+-- Energy Monitor met Advanced Peripherals Energy Detector
+mon = peripheral.wrap("bottom")
+detector = peripheral.wrap("energyDetector_1")  -- Pas aan als nodig!
+
+mon.setTextScale(3)
+
+-- Functie om getallen mooi te formatteren
+function formatNumber(num)
+  if num >= 1000000000000000 then
+    return string.format("%.2f P FE", num / 1000000000000000)
+  elseif num >= 1000000000000 then
+    return string.format("%.2f T FE", num / 1000000000000)
+  elseif num >= 1000000000 then
+    return string.format("%.2f G FE", num / 1000000000)
+  elseif num >= 1000000 then
+    return string.format("%.2f M FE", num / 1000000)
+  elseif num >= 1000 then
+    return string.format("%.2f K FE", num / 1000)
+  else
+    return string.format("%.0f FE", num)
+  end
+end
+
+-- Teken energiebalk
+function drawBar(percent, y)
+  local w, h = mon.getSize()
+  local barWidth = w - 4
+  local filled = math.floor((percent/100) * barWidth)
+  
+  if percent < 25 then
+    mon.setBackgroundColor(colors.red)
+  elseif percent < 50 then
+    mon.setBackgroundColor(colors.orange)
+  elseif percent < 75 then
+    mon.setBackgroundColor(colors.yellow)
+  else
+    mon.setBackgroundColor(colors.lime)
+  end
+  
+  mon.setCursorPos(3, y)
+  mon.write(string.rep(" ", filled))
+  
+  mon.setBackgroundColor(colors.gray)
+  mon.write(string.rep(" ", barWidth - filled))
+  mon.setBackgroundColor(colors.black)
+end
+
+-- Main loop
+while true do
+  -- Energy Detector gebruikt andere functies!
+  local stored = detector.getEnergy()
+  local max = detector.getMaxEnergy()
+  local percent = (stored/max)*100
+  
+  mon.setBackgroundColor(colors.black)
+  mon.clear()
+  
+  -- Titel
+  mon.setCursorPos(1,2)
+  mon.setTextColor(colors.yellow)
+  mon.write("INDUCTION MATRIX")
+  
+  -- Percentage
+  mon.setCursorPos(1,4)
+  mon.setTextColor(colors.white)
+  mon.write("Percentage:")
+  mon.setCursorPos(1,5)
+  if percent < 25 then
+    mon.setTextColor(colors.red)
+  elseif percent < 50 then
+    mon.setTextColor(colors.orange)
+  else
+    mon.setTextColor(colors.lime)
+  end
+  mon.write(string.format("%.1f%%", percent))
+  
+  -- Balk
+  drawBar(percent, 7)
+  
+  -- Opgeslagen energie
+  mon.setCursorPos(1,9)
+  mon.setTextColor(colors.white)
+  mon.write("Opgeslagen:")
+  mon.setCursorPos(1,10)
+  mon.setTextColor(colors.cyan)
+  mon.write(formatNumber(stored))
+  
+  -- Maximale capaciteit
+  mon.setCursorPos(1,12)
+  mon.setTextColor(colors.white)
+  mon.write("Maximaal:")
+  mon.setCursorPos(1,13)
+  mon.setTextColor(colors.lightBlue)
+  mon.write(formatNumber(max))
+  
+  sleep(2)
+end
